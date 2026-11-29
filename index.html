@@ -6,8 +6,11 @@
 <title> Worliya｜字卡小日子</title>
 <meta name="google-site-verification" content="M4Mj8YEYcJwIEiyj0hDv42f-W0u0NwXSq5RxZGD_pNU" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/brand/worliya-logo.webp?v=20261129-perf" fetchpriority="high">
 <!-- 英文保留圓潤閱讀感；Noto Sans TC 專責繁體中文，避免不同裝置自動替補的字形不一致。 -->
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --bg: #F0F6FE;
@@ -623,7 +626,7 @@
 <div class="app" id="main-app" hidden>
   <header class="drawer site-header">
     <div class="brand-row"><div class="drawer-label">
-      <h1 class="brand-title"><img class="brand-logo" src="assets/brand/worliya-logo.png?v=20261128" width="2098" height="749" alt="Worliya｜字卡小日子" fetchpriority="high"></h1>
+      <h1 class="brand-title"><img class="brand-logo" src="assets/brand/worliya-logo.webp?v=20261129-perf" width="840" height="300" decoding="async" alt="Worliya｜字卡小日子" fetchpriority="high"></h1>
     </div></div>
 
     <nav class="tabs" aria-label="主要功能">
@@ -2749,14 +2752,6 @@ function speak(text){
     };
   }
 
-  // 重新渲染所有主要分頁；資料變動後以此同步 UI。
-  function renderAll(){
-    if(garden) garden.render();
-    renderReview();
-    renderBank();
-    renderStats();
-  }
-
   // ---------------- 分頁切換：控制導覽按鈕與四個分頁的顯示狀態 ----------------
   // 切換分頁時只重繪目前分頁，避免不必要的 DOM 更新。
   function switchTab(tab){
@@ -2861,11 +2856,11 @@ function speak(text){
   }
 
   // 隱藏預習遮罩並顯示四個主要分頁；這不會自動開始作答。
-  function showMainApp(){
+  function showMainApp(tab){
     dailyChoiceOpen = false;
     document.getElementById("study-screen").hidden = true;
     document.getElementById("main-app").hidden = false;
-    renderAll();
+    switchTab(tab || currentTab);
     var footerCopy = document.querySelector("footer.note .footer-copy");
     if(footerCopy){
       if(storageBackend === "local"){
@@ -2882,8 +2877,7 @@ function speak(text){
   async function finishStudy(){
     data.studyCompletedDate = todayStr();
     await saveData();
-    showMainApp();
-    switchTab("review");
+    showMainApp("review");
   }
 
   // 渲染每日預習卡與翻面操作；完成後才讓使用者進入主應用程式。
@@ -2971,7 +2965,7 @@ function speak(text){
       if(studyIndex > 0){ studyIndex--; studyFlipped = false; renderStudyScreen(); }
     };
     document.getElementById("study-skip").onclick = function(){
-      showMainApp();switchTab("review");
+      showMainApp("review");
     };
   }
 
@@ -2999,12 +2993,12 @@ function speak(text){
     screen.hidden = false;
     var preferred = validDailyTarget(data.dailyTarget) ? data.dailyTarget : 20;
     screen.innerHTML = '<div class="study-wrap daily-choice-wrap">' +
-      '<div class="daily-choice-brand"><img src="assets/brand/worliya-logo.png?v=20261128" width="2098" height="749" alt="Worliya｜字卡小日子" fetchpriority="high"></div>' +
+      '<div class="daily-choice-brand"><img src="assets/brand/worliya-logo.webp?v=20261129-perf" width="840" height="300" decoding="async" alt="Worliya｜字卡小日子" fetchpriority="high"></div>' +
       '<div class="daily-choice-heading"><h1>今天想學幾個單字？</h1><p>點一位小寶寶，一起開始今天的學習。</p></div>' +
       '<div class="daily-choice-options" role="group" aria-label="選擇今日單字份量">' + DAILY_TARGET_OPTIONS.map(function(n){
         var caption = n === 15 ? '輕鬆學' : n === 20 ? '慢慢累積' : '多學一點';
         return '<button type="button" class="daily-choice-option" data-daily-target="' + n + '" aria-label="選擇 ' + n + ' 個單字，開始今日學習">' +
-          '<img class="daily-choice-baby" src="assets/brand/daily-' + n + '.png?v=20261128" width="512" height="512" alt="" draggable="false">' +
+          '<img class="daily-choice-baby" src="assets/brand/daily-' + n + '.webp?v=20261129-perf" width="384" height="384" decoding="async" alt="" draggable="false">' +
           '<span class="daily-choice-caption">' + caption + '</span><span class="daily-choice-count">' + n + ' 個單字</span>' +
           '<span class="daily-choice-previous">' + (n === preferred ? '目前預選' : '') + '</span></button>';
       }).join('') + '</div><p class="daily-choice-hint">今天記住你的選擇，明天可以重新選。</p>' +
@@ -3040,8 +3034,7 @@ function speak(text){
         return;
       }
     }
-    showMainApp();
-    switchTab("home");
+    showMainApp("home");
   }
   loadData().then(function(){
     data.companion = BabyCore.normalize(data.companion);
