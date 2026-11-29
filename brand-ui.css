@@ -1,0 +1,100 @@
+/* Shared brand treatment: use the existing flashcard palette and hand-painted babies. */
+.drawer .brand-row{min-width:0;max-width:100%}
+.drawer .brand-title{margin:0;font-size:inherit;line-height:1}
+.drawer .brand-logo{display:block;width:340px;max-width:100%;height:auto}
+.drawer .drawer-label{min-width:0;gap:8px}
+.drawer .subtitle{padding-left:5px}
+.daily-choice-wrap{max-width:620px;text-align:center;padding:10px 0 20px}
+.daily-choice-brand{display:flex;justify-content:center;margin:0 auto 28px}
+.daily-choice-brand img{display:block;width:260px;max-width:70%;height:auto}
+.daily-choice-heading h1{font:700 25px/1.5 var(--font-display);letter-spacing:.02em;color:#495b63;margin:0 0 8px}
+.daily-choice-heading p{color:#737b78;font-size:14px;line-height:1.8;margin:0}
+.daily-choice-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;margin:30px 0 22px}
+.daily-choice-option{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 4px 14px;background:transparent;border:1px solid transparent;border-radius:28px;color:#495b63;box-shadow:none;font:inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.daily-choice-option:hover{background:#eff5f8;border-color:#dfe5e4}
+.daily-choice-option:focus-visible{outline:3px solid #668498;outline-offset:4px;background:#eff5f8}
+.daily-choice-option:active{background:#e7eff4}
+.daily-choice-baby{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none;user-select:none}
+.daily-choice-caption{font-size:15px;font-weight:600;line-height:1.6;margin:10px 0 4px}
+.daily-choice-count{display:block;min-width:96px;padding:6px 16px;border-radius:99px;color:#496a7f;background:#e7eff4;font-size:13px;line-height:1.6}
+.daily-choice-option:hover .daily-choice-count,.daily-choice-option:focus-visible .daily-choice-count{background:#668498;color:#fff}
+.daily-choice-previous{display:block;min-height:20px;margin-top:5px;font-size:11px;line-height:20px;color:#7b898e}
+.daily-choice-option:disabled{opacity:.55;cursor:wait}
+.daily-choice-hint{margin:0;color:#737b78;font-size:12px;line-height:1.8}
+.daily-choice-detail{margin:10px auto 0;color:#78858b;font-size:11px;line-height:1.8;max-width:420px}
+.daily-choice-detail summary{cursor:pointer;padding:5px;min-height:32px}
+.daily-choice-detail p{margin:4px 0}
+#daily-choice-status{min-height:24px;margin:10px 0 0;color:#496a7f;font-size:13px;line-height:1.8}
+@media(max-width:640px){
+  .drawer .brand-logo{width:300px}
+  .daily-choice-wrap{padding:8px 0 12px}
+  .daily-choice-brand{margin-bottom:24px}
+  .daily-choice-brand img{width:220px;max-width:75%}
+  .daily-choice-heading h1{font-size:22px}
+  .daily-choice-heading p{font-size:12px}
+  .daily-choice-options{gap:4px;margin:24px 0 16px}
+  .daily-choice-option{padding:8px 0 10px;border-radius:20px}
+  .daily-choice-caption{font-size:13px;margin-top:8px}
+  .daily-choice-count{min-width:0;max-width:100%;font-size:12px;padding:5px 12px}
+  .daily-choice-previous{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.daily-choice-option{transition:none}}
+
+/* One shared header: logo on the left, navigation on the right. */
+header.drawer.site-header{
+  display:grid;
+  grid-template-columns:280px minmax(0,1fr);
+  align-items:center;
+  gap:28px;
+  margin-bottom:26px;
+  padding:0 0 22px;
+}
+.site-header .brand-logo{width:280px}
+.site-header nav.tabs{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:visible;
+}
+.site-header nav.tabs button{
+  min-width:0;
+  min-height:44px;
+  padding:11px 8px;
+  border:1px solid transparent;
+  border-radius:14px;
+  background:transparent;
+  color:#64725d;
+  font:500 13px/1.6 var(--font-ui);
+  letter-spacing:0;
+  white-space:nowrap;
+  box-shadow:none;
+  transform:none;
+}
+.site-header nav.tabs button.active{
+  background:#e9efdf;
+  border-color:var(--rule-strong);
+  color:#465d40;
+  font-weight:600;
+  box-shadow:none;
+  transform:none;
+}
+.site-header nav.tabs button:hover:not(.active){background:var(--panel-alt);color:var(--blue-deep)}
+.site-header nav.tabs button:focus-visible{outline:3px solid var(--garden-green);outline-offset:2px}
+@media(max-width:1000px){
+  header.drawer.site-header{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:20px;margin-bottom:22px}
+  .site-header .brand-row{justify-content:center;width:100%}
+  .site-header .drawer-label{align-items:center;text-align:center}
+  .site-header .brand-logo{width:280px}
+  .site-header .subtitle{padding-left:0}
+  .site-header nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  .site-header nav.tabs button{font-size:14px;padding:10px 8px}
+}
+@media(max-width:400px){
+  .site-header .brand-logo{width:250px}
+  .site-header nav.tabs{gap:6px}
+  .site-header nav.tabs button{font-size:13px}
+}

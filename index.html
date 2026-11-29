@@ -607,45 +607,34 @@
     .study-nav button{min-height:44px; padding:8px 10px; font-size:12px;}
     .study-complete{padding:28px 18px;}
   }
-  .daily-choice-wrap{min-height:85vh;display:flex;align-items:center;justify-content:center;}
-  .daily-choice-panel{width:100%;max-width:620px;text-align:center;padding:32px 20px;border-radius:28px;background:var(--panel);border:1px solid var(--rule-strong);box-shadow:0 12px 40px rgba(60,80,80,.05);}
-  .daily-choice-leaf{font-size:40px;margin-bottom:16px;}
-  .daily-choice-panel h1{font-size:clamp(23px,5vw,32px);margin:0 0 12px;color:var(--ink);}
-  .daily-choice-panel p{color:var(--ink-soft);line-height:1.8;}
-  .daily-choice-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0;}
-  .daily-choice-option{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 6px;border:2px solid var(--rule-strong);border-radius:20px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;}
-  .daily-choice-option.preferred{border-color:var(--blue);background:var(--panel-alt);}
-  .daily-choice-option strong{font-size:36px;line-height:1.2;}
-  .daily-choice-option small{color:var(--ink-soft);font-size:12px;}
-  .daily-choice-option:focus-visible{outline:3px solid var(--blue);outline-offset:4px;}
-  .daily-choice-option:hover{border-color:var(--blue);}
-  .daily-choice-option:disabled{opacity:.6;cursor:wait;}
-  .daily-choice-hint{font-size:13px;}
-  @media(max-width:400px){.daily-choice-panel{padding:28px 12px;}.daily-choice-options{gap:8px;}}
 </style>
 <link rel="stylesheet" href="baby-garden.css?v=20261124-final1">
 <link rel="stylesheet" href="baby-avatar.css?v=20261124-final1">
 <link rel="stylesheet" href="login-rewards.css?v=20261124-final1">
+<link rel="stylesheet" href="brand-ui.css?v=20261129-sage">
+<link rel="icon" href="favicon.ico?v=20261128" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png?v=20261128">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png?v=20261128">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png?v=20261128">
+<meta name="theme-color" content="#faf9f6">
 </head>
 <body>
 <div class="study-screen" id="study-screen"></div>
 <div class="app" id="main-app" hidden>
-  <header class="drawer">
-    <div class="brand-row"><span class="brand-mark" aria-hidden="true">♧</span><div class="drawer-label">
-      <span class="eyebrow">LITTLE WORDS, LITTLE WONDERS</span>
-      <h1>字卡小日子</h1>
-      <span class="subtitle">和寶寶一起，把英文慢慢學起來。</span>
-    </div></div><span class="header-note">a little progress, every day. ✦</span>
-  </header>
+  <header class="drawer site-header">
+    <div class="brand-row"><div class="drawer-label">
+      <h1 class="brand-title"><img class="brand-logo" src="assets/brand/worliya-logo.png?v=20261128" width="2098" height="749" alt="Worliya｜字卡小日子" fetchpriority="high"></h1>
+    </div></div>
 
-  <nav class="tabs">
-    <button data-tab="home" class="active">寶寶小屋</button>
+    <nav class="tabs" aria-label="主要功能">
+    <button data-tab="home" class="active" aria-current="page">寶寶小屋</button>
     <button data-tab="review">每日複習</button>
     <button data-tab="games">單字遊戲</button>
     <button data-tab="bank">我的字庫</button>
     <button data-tab="speak">口說練習</button>
     <button data-tab="stats">學習足跡</button>
-  </nav>
+    </nav>
+  </header>
 
   <section class="panel garden-panel" id="panel-home"></section>
   <section class="panel garden-panel" id="panel-games" hidden></section>
@@ -672,16 +661,16 @@
 </div>
 
 <!-- 三個難度各有獨立正式字庫；例句與詞性直接取自所屬檔案。 -->
-<script src="data/beginner.js?v=20261120-clean1"></script>
-<script src="data/intermediate.js?v=20261120-clean1"></script>
+<script src="data/beginner.js?v=20261127-translation1"></script>
+<script src="data/intermediate.js?v=20261127-translation1"></script>
 <!-- 版本參數可避免 GitHub Pages 或瀏覽器繼續使用舊的整合資料快取。 -->
-<script src="data/advanced.js?v=20261120-clean1"></script>
+<script src="data/advanced.js?v=20261127-translation1"></script>
 <div id="garden-toast" class="garden-toast" role="status" aria-live="polite" hidden></div>
 <dialog id="master-reveal" class="master-reveal" aria-labelledby="master-reveal-title"><div id="master-reveal-content"></div></dialog>
 <script src="baby-core.js?v=20261124-final1"></script>
 <script src="baby-accessories.js?v=20261124-final1"></script>
 <script src="baby-avatar.js?v=20261124-final1"></script>
-<script src="baby-garden.js?v=20261124-final1"></script>
+<script src="baby-garden.js?v=20261128-brand1"></script>
 <script>
 (function(){
   "use strict";
@@ -2776,6 +2765,8 @@ function speak(text){
     document.getElementById("panel-games").hidden = tab !== "games";
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
       b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      if(b.getAttribute("data-tab") === tab) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
     });
     reviewEl.hidden = currentTab !== "review";
     bankEl.hidden = currentTab !== "bank";
@@ -3007,12 +2998,18 @@ function speak(text){
     var screen = document.getElementById('study-screen');
     screen.hidden = false;
     var preferred = validDailyTarget(data.dailyTarget) ? data.dailyTarget : 20;
-    screen.innerHTML = '<div class="study-wrap daily-choice-wrap"><div class="daily-choice-panel">' +
-      '<div class="daily-choice-leaf" aria-hidden="true">🌿</div><h1>今天想學幾個單字？</h1>' +
-      '<p>選一個剛剛好的份量，慢慢累積小進步。</p>' +
-      '<div class="daily-choice-options">' + DAILY_TARGET_OPTIONS.map(function(n){
-        return '<button type="button" class="daily-choice-option' + (n === preferred ? ' preferred' : '') + '" data-daily-target="' + n + '"><strong>' + n + '</strong><span>個單字</span><small>' + (n === 15 ? '輕鬆學' : n === 20 ? '穩穩學' : '多學一點') + '</small></button>';
-      }).join('') + '</div><p class="daily-choice-hint">點選後開始。到期複習優先，其餘隨機補足；答錯的字會再練習。<br>今天會沿用這個份量，明天可以重新選。</p><p id="daily-choice-status" role="status"></p></div></div>';
+    screen.innerHTML = '<div class="study-wrap daily-choice-wrap">' +
+      '<div class="daily-choice-brand"><img src="assets/brand/worliya-logo.png?v=20261128" width="2098" height="749" alt="Worliya｜字卡小日子" fetchpriority="high"></div>' +
+      '<div class="daily-choice-heading"><h1>今天想學幾個單字？</h1><p>點一位小寶寶，一起開始今天的學習。</p></div>' +
+      '<div class="daily-choice-options" role="group" aria-label="選擇今日單字份量">' + DAILY_TARGET_OPTIONS.map(function(n){
+        var caption = n === 15 ? '輕鬆學' : n === 20 ? '慢慢累積' : '多學一點';
+        return '<button type="button" class="daily-choice-option" data-daily-target="' + n + '" aria-label="選擇 ' + n + ' 個單字，開始今日學習">' +
+          '<img class="daily-choice-baby" src="assets/brand/daily-' + n + '.png?v=20261128" width="512" height="512" alt="" draggable="false">' +
+          '<span class="daily-choice-caption">' + caption + '</span><span class="daily-choice-count">' + n + ' 個單字</span>' +
+          '<span class="daily-choice-previous">' + (n === preferred ? '目前預選' : '') + '</span></button>';
+      }).join('') + '</div><p class="daily-choice-hint">今天記住你的選擇，明天可以重新選。</p>' +
+      '<details class="daily-choice-detail"><summary>單字怎麼挑選？</summary><p>到期複習優先，其餘隨機補足；答錯的字會再練習。</p></details>' +
+      '<p id="daily-choice-status" role="status" aria-live="polite"></p></div>';
     Array.prototype.forEach.call(screen.querySelectorAll('[data-daily-target]'),function(button){
       button.onclick = async function(){
         if(button.disabled) return;
