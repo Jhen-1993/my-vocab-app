@@ -1016,6 +1016,12 @@
         existing[key] = true;
       });
     }
+    // Older versions already prepared today's pool but did not record that fact.
+    // Do not refill it merely because some of today's words have been learned.
+    if(data.dailyPlan && data.dailyPlan.date === todayStr() &&
+       validDailyTarget(data.dailyPlan.target) && data.dailyPlan.wordsPrepared === undefined){
+      data.dailyPlan.wordsPrepared = true;
+    }
     data.builtinVocabularyVersion = BUILTIN_VOCABULARY_VERSION;
   }
 
@@ -1386,6 +1392,8 @@ function speak(text){
   function startSession(){
     var t = todayStr();
     var due = data.words.filter(function(w){ return w.nextReview <= t; });
+    var savedIds = data.dailyPlan && data.dailyPlan.date === t && Array.isArray(data.dailyPlan.wordIds)
+      ? data.dailyPlan.wordIds : null;
     shuffle(due);
     var dueSelected = due.slice(0, getDailyTarget());
     var queueItems = dueSelected.map(function(w){ return { id: w.id, bonus: false }; });
@@ -1401,7 +1409,19 @@ function speak(text){
         queueItems.push({ id: w.id, bonus: true });
       });
     }
-    shuffle(queueItems);
+    // Keep the same daily words across reloads. Recalculate bonus status only;
+    // existing correct/incorrect scheduling and same-session redrills stay unchanged.
+    if(savedIds){
+      var byId = new Map(data.words.map(function(w){ return [w.id, w]; }));
+      queueItems = savedIds.slice(0, getDailyTarget()).filter(function(id, i, ids){
+        return byId.has(id) && ids.indexOf(id) === i;
+      }).map(function(id){ return { id: id, bonus: byId.get(id).nextReview > t }; });
+    } else {
+      shuffle(queueItems);
+      if(data.dailyPlan && data.dailyPlan.date === t){
+        data.dailyPlan.wordIds = queueItems.map(function(item){ return item.id; });
+      }
+    }
 
     session = {
       queue: queueItems,
@@ -2803,16 +2823,34 @@ function speak(text){
   // "Storage set failed" errors). Words that have already been learned
   // (box > 0) don't count against this pool and free up room for new ones,
   // and this never touches words that are already due for scheduled review.
-  // 尚未學過的字庫最低保有量；不足時才從外部 DECKS 隨機補入。
+  // 每日首次準備時才補入候選新字；當日重開不再次補字。
   // 新字池大小跟隨當天份量；各程度比例固定為 12:14:4。
   // 以初、中階為主，高階字維持少量穿插。
   // 這個設定只影響「尚未加入學習清單的新字」，不會變更任何既有卡片的複習排程。
   var DAILY_LEVEL_QUOTA = { beginner: 12, intermediate: 14, advanced: 4 };
   // 逐次少量補入新字，避免一次寫入數千筆資料而造成儲存 API 失敗。
   async function topUpNewWordsIfNeeded(){
+    if(needsDailyChoice()) return;
+    if(data.dailyPlan.wordsPrepared){
+      if(!Array.isArray(data.dailyPlan.wordIds)){
+        startSession();
+        await saveData();
+      }
+      return;
+    }
+    async function finishPreparation(addedIds){
+      startSession();
+      var chosen = new Set(data.dailyPlan.wordIds);
+      // Only commit freshly drawn cards that actually enter today's lesson.
+      // Historical cards, manual imports, and their review schedules are retained.
+      var candidates = new Set(addedIds || []);
+      data.words = data.words.filter(function(w){ return !candidates.has(w.id) || chosen.has(w.id); });
+      data.dailyPlan.wordsPrepared = true;
+      await saveData();
+    }
     var newCount = data.words.filter(function(w){ return w.box === 0; }).length;
     var needed = getDailyTarget() - newCount;
-    if(needed <= 0) return;
+    if(needed <= 0){ await finishPreparation(); return; }
 
     var owned = {};
     data.words.forEach(function(w){ owned[w.en.toLowerCase()] = true; });
@@ -2829,7 +2867,7 @@ function speak(text){
     var availableCount = Object.keys(pools).reduce(function(total, key){
       return total + pools[key].length;
     }, 0);
-    if(availableCount === 0) return;
+    if(availableCount === 0){ await finishPreparation(); return; }
 
     Object.keys(pools).forEach(function(key){ shuffle(pools[key]); });
     var picks = [];
@@ -2849,10 +2887,13 @@ function speak(text){
       picks = picks.concat(fallbackPool.slice(0, needed - picks.length));
     }
     var t = todayStr();
+    var addedIds = [];
     picks.slice(0, needed).forEach(function(p){
-      data.words.push(makeWord(p.item[0], p.item[1], p.item[2], t, p.key, p.item[3], p.item[4]));
+      var word = makeWord(p.item[0], p.item[1], p.item[2], t, p.key, p.item[3], p.item[4]);
+      data.words.push(word);
+      addedIds.push(word.id);
     });
-    await saveData();
+    await finishPreparation(addedIds);
   }
 
   // 隱藏預習遮罩並顯示四個主要分頁；這不會自動開始作答。
